@@ -133,12 +133,17 @@
       min-height: 1.5em;
       font-weight: 600;
     }
+
+    #timer {
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Sudoku</h1>
     <p>Fill the empty squares with digits 1 to 9. Use each digit once in every row, column, and 3×3 box. Shaded squares are fixed.</p>
+    <p>Time: <span id="timer" role="timer" aria-label="Elapsed time">00:00</span></p>
     <table aria-label="Sudoku board">
       <tbody id="board"></tbody>
     </table>
@@ -180,10 +185,33 @@
     const status = document.getElementById('status');
     const notesButton = document.getElementById('notes');
     const undoButton = document.getElementById('undo');
+    const timer = document.getElementById('timer');
     const entries = [];
     const history = [];
     let notesMode = false;
     let selectedCell = null;
+    let timerStartedAt = null;
+    let timerInterval = null;
+
+    function updateTimer() {
+      const seconds = timerStartedAt === null ? 0 : Math.floor((performance.now() - timerStartedAt) / 1000);
+      const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+      timer.textContent = `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (timerStartedAt !== null) return;
+
+      timerStartedAt = performance.now();
+      timerInterval = window.setInterval(updateTimer, 1000);
+    }
+
+    function resetTimer() {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+      timerStartedAt = null;
+      updateTimer();
+    }
 
     function cellNumber(cell) {
       return cell.querySelector('input')?.value ?? cell.textContent;
@@ -291,6 +319,7 @@
           [...entry.notes].some((note) => !previous.notes.has(note))) {
         history.push(previous);
         undoButton.disabled = false;
+        startTimer();
       }
       renderEntry(entry);
       highlightMatches();
@@ -320,8 +349,9 @@
     });
 
     document.getElementById('reset').addEventListener('click', () => {
-      if (!window.confirm('Reset the puzzle and clear your entries and notes?')) return;
+      if (!window.confirm('Reset the puzzle and clear your entries, notes, and timer?')) return;
 
+      resetTimer();
       entries.forEach((entry) => {
         entry.value = '';
         entry.notes.clear();

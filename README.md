@@ -5,6 +5,8 @@ Open [index.html](./index.html) in your browser to play one fixed Sudoku puzzle.
 
 Enter digits 1 to 9 in the empty squares. The starting numbers are locked.
 
+The visible timer starts with your first answer or pencil-note change. Cancelling Reset keeps it running. Confirming Reset returns it to 00:00 and waits for your next move.
+
 Click or focus a numbered square to highlight every occurrence of its number, including starting numbers and player entries. Selecting an empty square clears the highlights; pencil notes do not count as final numbers.
 
 Toggle **Notes** on to record multiple possible digits in an empty square. Enter the same digit again to remove its note. Notes appear in a small 3×3 grid and remain when you switch modes. Filled squares cannot be edited in notes mode. Toggle Notes off to enter a final number, which clears that square's notes.
