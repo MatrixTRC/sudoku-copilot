@@ -50,6 +50,26 @@
       font-size: clamp(1rem, 5vw, 1.5rem);
     }
 
+    .cell input,
+    .pencil-notes {
+      grid-area: 1 / 1;
+    }
+
+    .pencil-notes {
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 0.2rem;
+      color: #174e96;
+      font-size: clamp(0.55rem, 2vw, 0.8rem);
+      line-height: 1;
+      pointer-events: none;
+    }
+
     .given {
       background: #e3eaf4;
       font-weight: 700;
@@ -91,7 +111,8 @@
       cursor: pointer;
     }
 
-    #check {
+    #check,
+    #notes[aria-pressed="true"] {
       background: #174e96;
       color: white;
     }
@@ -111,8 +132,10 @@
     </table>
     <div class="controls">
       <button type="button" id="check">Check Solution</button>
+      <button type="button" id="notes" aria-pressed="false" aria-describedby="notes-help">Notes: Off</button>
       <button type="button" id="reset">Reset</button>
     </div>
+    <p id="notes-help">Turn Notes on to record possible digits in empty squares. Enter a digit again to remove its note. Turn Notes off to enter a final number.</p>
     <p id="status" role="status"></p>
   </main>
 
@@ -142,7 +165,20 @@
 
     const board = document.getElementById('board');
     const status = document.getElementById('status');
+    const notesButton = document.getElementById('notes');
     const entries = [];
+    let notesMode = false;
+
+    function renderEntry(entry) {
+      entry.input.value = entry.value;
+      entry.input.readOnly = notesMode && entry.value !== '';
+      entry.noteSlots.forEach((slot, index) => {
+        const digit = String(index + 1);
+        slot.textContent = entry.notes.has(digit) ? digit : '';
+      });
+      const notes = [...entry.notes].sort().join(', ') || 'none';
+      entry.input.setAttribute('aria-label', `${entry.label}. Notes: ${notes}`);
+    }
 
     puzzle.forEach((row, rowIndex) => {
       const boardRow = board.insertRow();
@@ -162,16 +198,55 @@
         input.type = 'text';
         input.inputMode = 'numeric';
         input.autocomplete = 'off';
-        input.setAttribute('aria-label', `Row ${rowIndex + 1}, column ${columnIndex + 1}`);
-        cell.append(input);
-        entries.push({ input, answer: solution[rowIndex][columnIndex] });
+        input.setAttribute('aria-describedby', 'notes-help');
+        const pencilNotes = document.createElement('div');
+        pencilNotes.className = 'pencil-notes';
+        pencilNotes.setAttribute('aria-hidden', 'true');
+        const noteSlots = Array.from({ length: 9 }, () => {
+          const slot = document.createElement('span');
+          pencilNotes.append(slot);
+          return slot;
+        });
+        cell.append(input, pencilNotes);
+        const entry = {
+          input,
+          answer: solution[rowIndex][columnIndex],
+          label: `Row ${rowIndex + 1}, column ${columnIndex + 1}`,
+          value: '',
+          notes: new Set(),
+          noteSlots,
+        };
+        entries.push(entry);
+        renderEntry(entry);
       });
+    });
+
+    notesButton.addEventListener('click', () => {
+      notesMode = !notesMode;
+      notesButton.setAttribute('aria-pressed', String(notesMode));
+      notesButton.textContent = `Notes: ${notesMode ? 'On' : 'Off'}`;
+      entries.forEach(renderEntry);
     });
 
     board.addEventListener('input', (event) => {
       const input = event.target;
+      const entry = entries.find((entry) => entry.input === input);
+      if (!entry) return;
+
       const digit = input.value.match(/[1-9]/)?.[0] ?? '';
-      if (input.value !== digit) input.value = digit;
+      if (notesMode) {
+        if (entry.value === '' && digit !== '') {
+          if (entry.notes.has(digit)) {
+            entry.notes.delete(digit);
+          } else {
+            entry.notes.add(digit);
+          }
+        }
+      } else {
+        entry.value = digit;
+        if (digit !== '') entry.notes.clear();
+      }
+      renderEntry(entry);
       status.textContent = '';
     });
 
@@ -186,10 +261,12 @@
     });
 
     document.getElementById('reset').addEventListener('click', () => {
-      if (!window.confirm('Reset the puzzle and clear your entries?')) return;
+      if (!window.confirm('Reset the puzzle and clear your entries and notes?')) return;
 
-      entries.forEach(({ input }) => {
-        input.value = '';
+      entries.forEach((entry) => {
+        entry.value = '';
+        entry.notes.clear();
+        renderEntry(entry);
       });
       status.textContent = '';
     });
