@@ -186,6 +186,8 @@
     });
 
     document.getElementById('reset').addEventListener('click', () => {
+      if (!window.confirm('Reset the puzzle and clear your entries?')) return;
+
       entries.forEach(({ input }) => {
         input.value = '';
       });
