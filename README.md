@@ -3,4 +3,8 @@ A browser-based Sudoku game for exploring and testing GitHub Copilot workflows.
 
 Open [index.html](./index.html) in your browser to play one fixed Sudoku puzzle. No installation, server, or internet connection is required.
 
-Enter digits 1 to 9 in the empty squares. The starting numbers are locked. **Check Solution** reports **Incomplete** if any squares are blank, or **Incorrect** or **Solved** once the board is full. **Reset** asks for confirmation before clearing your entries and feedback. Cancel to keep them.
+Enter digits 1 to 9 in the empty squares. The starting numbers are locked.
+
+Toggle **Notes** on to record multiple possible digits in an empty square. Enter the same digit again to remove its note. Notes appear in a small 3×3 grid and remain when you switch modes. Filled squares cannot be edited in notes mode. Toggle Notes off to enter a final number, which clears that square's notes.
+
+**Check Solution** ignores notes and reports **Incomplete** if any squares have no final number, or **Incorrect** or **Solved** once the board is full. **Reset** asks for confirmation before clearing your entries, notes, and feedback. Cancel to keep them.
