@@ -73,6 +73,11 @@
     .given {
       background: #e3eaf4;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cell.matching {
+      background: #fff0b3;
     }
 
     input {
@@ -89,7 +94,8 @@
       text-align: center;
     }
 
-    input:focus {
+    input:focus,
+    .given:focus {
       outline: 2px solid #174e96;
       outline-offset: -2px;
     }
@@ -168,6 +174,26 @@
     const notesButton = document.getElementById('notes');
     const entries = [];
     let notesMode = false;
+    let selectedCell = null;
+
+    function cellNumber(cell) {
+      return cell.querySelector('input')?.value ?? cell.textContent;
+    }
+
+    function highlightMatches() {
+      const digit = selectedCell ? cellNumber(selectedCell) : '';
+      board.querySelectorAll('.cell').forEach((cell) => {
+        cell.classList.toggle('matching', digit !== '' && cellNumber(cell) === digit);
+      });
+    }
+
+    function selectCell(event) {
+      const cell = event.target.closest('.cell');
+      if (!cell) return;
+
+      selectedCell = cell;
+      highlightMatches();
+    }
 
     function renderEntry(entry) {
       entry.input.value = entry.value;
@@ -191,6 +217,8 @@
         if (digit !== '0') {
           cell.classList.add('given');
           cell.textContent = digit;
+          cell.tabIndex = 0;
+          cell.setAttribute('aria-label', `Row ${rowIndex + 1}, column ${columnIndex + 1}, fixed number ${digit}`);
           return;
         }
 
@@ -221,6 +249,9 @@
       });
     });
 
+    board.addEventListener('click', selectCell);
+    board.addEventListener('focusin', selectCell);
+
     notesButton.addEventListener('click', () => {
       notesMode = !notesMode;
       notesButton.setAttribute('aria-pressed', String(notesMode));
@@ -247,6 +278,7 @@
         if (digit !== '') entry.notes.clear();
       }
       renderEntry(entry);
+      highlightMatches();
       status.textContent = '';
     });
 
@@ -268,6 +300,8 @@
         entry.notes.clear();
         renderEntry(entry);
       });
+      selectedCell = null;
+      highlightMatches();
       status.textContent = '';
     });
   </script>
