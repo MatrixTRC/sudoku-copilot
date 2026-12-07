@@ -9,4 +9,6 @@ Click or focus a numbered square to highlight every occurrence of its number, in
 
 Toggle **Notes** on to record multiple possible digits in an empty square. Enter the same digit again to remove its note. Notes appear in a small 3×3 grid and remain when you switch modes. Filled squares cannot be edited in notes mode. Toggle Notes off to enter a final number, which clears that square's notes.
 
-**Check Solution** ignores notes and reports **Incomplete** if any squares have no final number, or **Incorrect** or **Solved** once the board is full. **Reset** asks for confirmation before clearing your entries, notes, and feedback. Cancel to keep them.
+**Undo** reverses the most recent entry or note change, including restoring notes cleared by a final number. You can undo repeatedly until there are no changes left.
+
+**Check Solution** ignores notes and reports **Incomplete** if any squares have no final number, or **Incorrect** or **Solved** once the board is full. **Reset** asks for confirmation before clearing your entries, notes, feedback, and undo history. Cancel to keep them.

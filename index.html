@@ -117,6 +117,11 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
     #check,
     #notes[aria-pressed="true"] {
       background: #174e96;
@@ -139,6 +144,7 @@
     <div class="controls">
       <button type="button" id="check">Check Solution</button>
       <button type="button" id="notes" aria-pressed="false" aria-describedby="notes-help">Notes: Off</button>
+      <button type="button" id="undo" disabled>Undo</button>
       <button type="button" id="reset">Reset</button>
     </div>
     <p id="notes-help">With Notes: On, enter possible digits in an empty square. Enter the same digit again to remove it. Switch to Notes: Off to enter a final answer.</p>
@@ -172,7 +178,9 @@
     const board = document.getElementById('board');
     const status = document.getElementById('status');
     const notesButton = document.getElementById('notes');
+    const undoButton = document.getElementById('undo');
     const entries = [];
+    const history = [];
     let notesMode = false;
     let selectedCell = null;
 
@@ -264,6 +272,7 @@
       const entry = entries.find((entry) => entry.input === input);
       if (!entry) return;
 
+      const previous = { entry, value: entry.value, notes: new Set(entry.notes) };
       const digit = input.value.match(/[1-9]/)?.[0] ?? '';
       if (notesMode) {
         if (entry.value === '' && digit !== '') {
@@ -277,7 +286,24 @@
         entry.value = digit;
         if (digit !== '') entry.notes.clear();
       }
+      if (entry.value !== previous.value || entry.notes.size !== previous.notes.size ||
+          [...entry.notes].some((note) => !previous.notes.has(note))) {
+        history.push(previous);
+        undoButton.disabled = false;
+      }
       renderEntry(entry);
+      highlightMatches();
+      status.textContent = '';
+    });
+
+    undoButton.addEventListener('click', () => {
+      const previous = history.pop();
+      if (!previous) return;
+
+      previous.entry.value = previous.value;
+      previous.entry.notes = previous.notes;
+      renderEntry(previous.entry);
+      undoButton.disabled = history.length === 0;
       highlightMatches();
       status.textContent = '';
     });
@@ -300,6 +326,8 @@
         entry.notes.clear();
         renderEntry(entry);
       });
+      history.length = 0;
+      undoButton.disabled = true;
       selectedCell = null;
       highlightMatches();
       status.textContent = '';
