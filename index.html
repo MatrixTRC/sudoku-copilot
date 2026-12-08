@@ -156,7 +156,7 @@
       <button type="button" id="undo" disabled>Undo</button>
       <button type="button" id="reset">Reset</button>
     </div>
-    <p id="notes-help">With Notes: On, enter possible digits in an empty square. Enter the same digit again to remove it. Switch to Notes: Off to enter a final answer.</p>
+    <p id="notes-help">Press N while a square is focused to toggle Notes. With Notes: On, enter possible digits in an empty square. Enter the same digit again to remove it. Switch to Notes: Off to enter a final answer.</p>
     <p id="status" role="status"></p>
   </main>
 
@@ -302,11 +302,18 @@
     ]);
 
     board.addEventListener('keydown', (event) => {
-      const direction = arrowDirections.get(event.key);
-      if (!direction) return;
-
       const square = event.target.closest('td');
       if (!square) return;
+
+      if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.altKey &&
+          !event.metaKey && !event.isComposing) {
+        event.preventDefault();
+        if (!event.repeat) toggleNotes();
+        return;
+      }
+
+      const direction = arrowDirections.get(event.key);
+      if (!direction) return;
 
       event.preventDefault();
       const [rowOffset, columnOffset] = direction;
@@ -323,12 +330,14 @@
       timerToggle.textContent = showTimer ? 'Hide timer' : 'Show timer';
     });
 
-    notesButton.addEventListener('click', () => {
+    function toggleNotes() {
       notesMode = !notesMode;
       notesButton.setAttribute('aria-pressed', String(notesMode));
       notesButton.textContent = `Notes: ${notesMode ? 'On' : 'Off'}`;
       entries.forEach(renderEntry);
-    });
+    }
+
+    notesButton.addEventListener('click', toggleNotes);
 
     board.addEventListener('input', (event) => {
       const input = event.target;

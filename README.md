@@ -9,7 +9,7 @@ The timer starts with your first answer or pencil-note change. Use **Hide timer*
 
 Click or focus a numbered square to highlight every occurrence of its number, including starting numbers and player entries. Selecting an empty square clears the highlights; pencil notes do not count as final numbers.
 
-Toggle **Notes** on to record multiple possible digits in an empty square. Enter the same digit again to remove its note. Notes appear in a small 3×3 grid and remain when you switch modes. Filled squares cannot be edited in notes mode. Toggle Notes off to enter a final number, which clears that square's notes.
+Use the **Notes** button or press **N** while a square is focused to toggle Notes mode. With Notes on, record multiple possible digits in an empty square. Enter the same digit again to remove its note. Notes appear in a small 3×3 grid and remain when you switch modes. Filled squares cannot be edited in notes mode. Toggle Notes off to enter a final number, which clears that square's notes.
 
 **Undo** reverses the most recent entry or note change, including restoring notes cleared by a final number. You can undo repeatedly until there are no changes left.
 
