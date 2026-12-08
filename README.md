@@ -5,7 +5,7 @@ Open [index.html](./index.html) in your browser to play one fixed Sudoku puzzle.
 
 Enter digits 1 to 9 in the empty squares. The starting numbers are locked.
 
-The visible timer starts with your first answer or pencil-note change. Cancelling Reset keeps it running. Confirming Reset returns it to 00:00 and waits for your next move.
+The timer starts with your first answer or pencil-note change. Use **Hide timer** to hide the display without pausing it, and **Show timer** to see the current elapsed time. Cancelling Reset keeps it running. Confirming Reset returns it to 00:00 and waits for your next move.
 
 Click or focus a numbered square to highlight every occurrence of its number, including starting numbers and player entries. Selecting an empty square clears the highlights; pencil notes do not count as final numbers.
 

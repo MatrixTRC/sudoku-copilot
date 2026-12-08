@@ -143,7 +143,10 @@
   <main>
     <h1>Sudoku</h1>
     <p>Fill the empty squares with digits 1 to 9. Use each digit once in every row, column, and 3×3 box. Shaded squares are fixed.</p>
-    <p>Time: <span id="timer" role="timer" aria-label="Elapsed time">00:00</span></p>
+    <p>
+      <span id="timer-display">Time: <span id="timer" role="timer" aria-label="Elapsed time">00:00</span></span>
+      <button type="button" id="timer-toggle" aria-controls="timer-display" aria-expanded="true">Hide timer</button>
+    </p>
     <table aria-label="Sudoku board">
       <tbody id="board"></tbody>
     </table>
@@ -186,6 +189,8 @@
     const notesButton = document.getElementById('notes');
     const undoButton = document.getElementById('undo');
     const timer = document.getElementById('timer');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerToggle = document.getElementById('timer-toggle');
     const entries = [];
     const history = [];
     let notesMode = false;
@@ -288,6 +293,14 @@
 
     board.addEventListener('click', selectCell);
     board.addEventListener('focusin', selectCell);
+
+    timerToggle.addEventListener('click', () => {
+      const showTimer = timerDisplay.hidden;
+      if (showTimer) updateTimer();
+      timerDisplay.hidden = !showTimer;
+      timerToggle.setAttribute('aria-expanded', String(showTimer));
+      timerToggle.textContent = showTimer ? 'Hide timer' : 'Show timer';
+    });
 
     notesButton.addEventListener('click', () => {
       notesMode = !notesMode;
