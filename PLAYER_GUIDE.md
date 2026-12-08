@@ -6,7 +6,7 @@ Click or tap a square and type a digit from 1 to 9. With **Notes: Off**, this en
 
 | Control | What it does |
 | --- | --- |
-| **Notes: Off / On** | Turn notes on to mark possible digits in an empty square. Type a digit again to remove that note. Notes survive mode switches, but entering an answer clears that square’s notes. |
+| **Notes: Off / On** | Click the button or press **N** while a square is focused to toggle Notes. With Notes on, mark possible digits in an empty square. Type a digit again to remove that note. Notes survive mode switches, but entering an answer clears that square’s notes. |
 | **Undo** | Reverses your last answer or note change, including restoring notes cleared by an answer. Repeat to undo earlier moves. |
 | **Check Solution** | Ignores notes. Reports **Incomplete** if any square has no answer, **Incorrect** if the full board has a wrong answer, or **Solved** if all answers are correct. |
 | **Hide timer / Show timer** | Hides or shows elapsed time without pausing it. The timer starts with your first answer or note change. |
