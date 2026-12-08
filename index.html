@@ -80,7 +80,7 @@
       background: #fff0b3;
     }
 
-    input {
+    .cell input {
       box-sizing: border-box;
       width: 100%;
       height: 100%;
@@ -94,7 +94,8 @@
       text-align: center;
     }
 
-    input:focus,
+    .cell input:focus,
+    #nickname:focus,
     .given:focus {
       outline: 2px solid #174e96;
       outline-offset: -2px;
@@ -137,6 +138,42 @@
     #timer {
       font-variant-numeric: tabular-nums;
     }
+
+    .result-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    #nickname {
+      box-sizing: border-box;
+      flex: 1 1 12rem;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.4rem 0.65rem;
+      border: 1px solid #174e96;
+      border-radius: 0.3rem;
+      background: white;
+      color: #172438;
+      font: inherit;
+    }
+
+    .completion {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.3rem 0;
+    }
+
+    .completion-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .completion-time {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -158,6 +195,25 @@
     </div>
     <p id="notes-help">Press N while a square is focused to toggle Notes. With Notes: On, enter possible digits in an empty square. Enter the same digit again to remove it. Switch to Notes: Off to enter a final answer.</p>
     <p id="status" role="status"></p>
+    <section aria-labelledby="save-heading">
+      <h2 id="save-heading">Save your result</h2>
+      <p id="nickname-help">Public nickname, 1–32 characters. Use an alias, not personal details. Saving requires an internet connection.</p>
+      <form id="result-form">
+        <label for="nickname">Player nickname</label>
+        <div class="result-controls">
+          <input id="nickname" name="nickname" type="text" maxlength="32" autocomplete="nickname" required aria-describedby="nickname-help">
+          <button id="save-result" type="submit" disabled>Save result</button>
+        </div>
+      </form>
+      <p id="save-status" role="status">Use Check Solution after solving the puzzle to enable saving.</p>
+    </section>
+    <section aria-labelledby="recent-heading">
+      <h2 id="recent-heading">Recent completions</h2>
+      <p>The 10 latest results for this puzzle, newest first. Times are shown as minutes:seconds.</p>
+      <button id="refresh-results" type="button">Refresh results</button>
+      <p id="recent-status" role="status"></p>
+      <ol id="recent-results"></ol>
+    </section>
   </main>
 
   <script>
@@ -183,6 +239,9 @@
       '287419635',
       '345286179',
     ];
+    const puzzleId = puzzle.join('');
+    const resultsUrl = 'https://kqxmubnaburbhjefkqoz.supabase.co/rest/v1/game_results';
+    const publishableKey = 'sb_publishable_FjX7n7cgD8PxhR9dSYMAlw_jhPzm0PV';
 
     const board = document.getElementById('board');
     const status = document.getElementById('status');
@@ -191,12 +250,139 @@
     const timer = document.getElementById('timer');
     const timerDisplay = document.getElementById('timer-display');
     const timerToggle = document.getElementById('timer-toggle');
+    const nicknameInput = document.getElementById('nickname');
+    const saveButton = document.getElementById('save-result');
+    const saveStatus = document.getElementById('save-status');
+    const refreshButton = document.getElementById('refresh-results');
+    const recentStatus = document.getElementById('recent-status');
+    const recentResults = document.getElementById('recent-results');
     const entries = [];
     const history = [];
     let notesMode = false;
     let selectedCell = null;
     let timerStartedAt = null;
     let timerInterval = null;
+    let resultRun = { elapsedMs: null, saving: false, saved: false };
+    let recentRequestId = 0;
+
+    function updateSaveControls() {
+      saveButton.disabled = resultRun.elapsedMs === null || resultRun.saving || resultRun.saved;
+      saveButton.textContent = resultRun.saving ? 'Saving...' : resultRun.saved ? 'Saved' : 'Save result';
+      nicknameInput.readOnly = resultRun.saving || resultRun.saved;
+    }
+
+    function invalidateResult() {
+      resultRun.elapsedMs = null;
+      if (!resultRun.saving && !resultRun.saved) {
+        saveStatus.textContent = 'Use Check Solution after solving the puzzle to enable saving.';
+      }
+      updateSaveControls();
+    }
+
+    async function requestResults(url, options = {}) {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(url, {
+          ...options,
+          headers: { apikey: publishableKey, ...options.headers },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Results request failed');
+        return await response.json();
+      } finally {
+        window.clearTimeout(timeout);
+      }
+    }
+
+    async function loadRecentResults() {
+      const requestId = ++recentRequestId;
+      recentStatus.textContent = 'Loading recent completions...';
+      refreshButton.disabled = true;
+      try {
+        const url = new URL(resultsUrl);
+        url.search = new URLSearchParams({
+          select: 'id,player_nickname,elapsed_ms,completed_at',
+          puzzle_id: `eq.${puzzleId}`,
+          order: 'completed_at.desc,id.desc',
+          limit: '10',
+        });
+        const results = await requestResults(url);
+        if (!Array.isArray(results) || results.some(result =>
+          typeof result.player_nickname !== 'string' ||
+          !Number.isFinite(result.elapsed_ms) || result.elapsed_ms <= 0)) {
+          throw new Error('Invalid results response');
+        }
+        if (requestId !== recentRequestId) return;
+
+        const items = results.slice(0, 10).map(result => {
+          const item = document.createElement('li');
+          const completion = document.createElement('div');
+          completion.className = 'completion';
+          const name = document.createElement('span');
+          name.className = 'completion-name';
+          name.textContent = result.player_nickname;
+          const time = document.createElement('span');
+          time.className = 'completion-time';
+          const seconds = Math.floor(result.elapsed_ms / 1000);
+          time.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+          completion.append(name, time);
+          item.append(completion);
+          return item;
+        });
+        recentResults.replaceChildren(...items);
+        recentStatus.textContent = items.length === 0 ? 'No completions yet for this puzzle.' : '';
+      } catch {
+        if (requestId === recentRequestId) {
+          recentStatus.textContent = 'Could not load recent completions. You can still play offline. Try Refresh results when connected.';
+        }
+      } finally {
+        if (requestId === recentRequestId) refreshButton.disabled = false;
+      }
+    }
+
+    document.getElementById('result-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const run = resultRun;
+      if (run.elapsedMs === null || run.saving || run.saved) return;
+
+      const nickname = nicknameInput.value.trim();
+      if ([...nickname].length < 1 || [...nickname].length > 32 ||
+          /[\u0000-\u001f\u007f-\u009f]/.test(nickname)) {
+        saveStatus.textContent = 'Enter a nickname of 1–32 characters without control characters.';
+        nicknameInput.focus();
+        return;
+      }
+
+      nicknameInput.value = nickname;
+      run.saving = true;
+      updateSaveControls();
+      saveStatus.textContent = 'Saving result...';
+      try {
+        const results = await requestResults(resultsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+          body: JSON.stringify({
+            player_nickname: nickname,
+            puzzle_id: puzzleId,
+            elapsed_ms: run.elapsedMs,
+          }),
+        });
+        if (!Array.isArray(results) || results.length !== 1) throw new Error('Invalid save response');
+        run.saved = true;
+        if (resultRun === run) saveStatus.textContent = 'Result saved. Reset to start a new game.';
+        loadRecentResults();
+      } catch {
+        if (resultRun === run) {
+          saveStatus.textContent = 'Could not save your result. Your game is unchanged. Check your connection and try again.';
+        }
+      } finally {
+        run.saving = false;
+        if (resultRun === run) updateSaveControls();
+      }
+    });
+
+    refreshButton.addEventListener('click', loadRecentResults);
 
     function updateTimer() {
       const seconds = timerStartedAt === null ? 0 : Math.floor((performance.now() - timerStartedAt) / 1000);
@@ -363,6 +549,7 @@
         history.push(previous);
         undoButton.disabled = false;
         startTimer();
+        invalidateResult();
       }
       renderEntry(entry);
       highlightMatches();
@@ -377,6 +564,7 @@
       previous.entry.notes = previous.notes;
       renderEntry(previous.entry);
       undoButton.disabled = history.length === 0;
+      invalidateResult();
       highlightMatches();
       status.textContent = '';
     });
@@ -384,10 +572,19 @@
     document.getElementById('check').addEventListener('click', () => {
       if (entries.some(({ input }) => input.value === '')) {
         status.textContent = 'Incomplete: Fill in every square.';
+        invalidateResult();
       } else if (entries.some(({ input, answer }) => input.value !== answer)) {
         status.textContent = 'Incorrect: At least one digit is wrong.';
+        invalidateResult();
       } else {
         status.textContent = 'Solved! All digits are correct.';
+        if (resultRun.elapsedMs === null && timerStartedAt !== null) {
+          resultRun.elapsedMs = Math.max(1, Math.round(performance.now() - timerStartedAt));
+        }
+        if (!resultRun.saving && !resultRun.saved) {
+          saveStatus.textContent = 'Solved! Enter a nickname and choose Save result.';
+        }
+        updateSaveControls();
       }
     });
 
@@ -395,6 +592,8 @@
       if (!window.confirm('Reset the puzzle and clear your entries, notes, and timer?')) return;
 
       resetTimer();
+      resultRun = { elapsedMs: null, saving: false, saved: false };
+      invalidateResult();
       entries.forEach((entry) => {
         entry.value = '';
         entry.notes.clear();
@@ -406,6 +605,8 @@
       highlightMatches();
       status.textContent = '';
     });
+
+    loadRecentResults();
   </script>
 </body>
 </html>

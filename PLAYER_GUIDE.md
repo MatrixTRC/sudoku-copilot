@@ -12,6 +12,14 @@ Click or tap a square and type a digit from 1 to 9. With **Notes: Off**, this en
 | **Hide timer / Show timer** | Hides or shows elapsed time without pausing it. The timer starts with your first answer or note change. |
 | **Reset** | Confirm to clear answers, notes, feedback, and undo history and return the timer to 00:00. Your notes mode stays the same. Cancel to keep playing without changes. |
 
+## Save and view completions
+
+Once **Check Solution** reports **Solved**, enter a public nickname of 1–32 characters and press **Save result**. Your solve time is captured at the successful check, so waiting to save does not increase it. Nicknames are trimmed and must not be blank or contain control characters. Use an alias, not personal details.
+
+Saving requires an internet connection. The button is disabled while saving and after success to prevent duplicate clicks. If saving fails, your game stays intact and you can retry. Editing an answer or using Undo requires checking the solution again. Confirmed Reset allows saving a new game; cancelling Reset preserves the current one.
+
+**Recent completions** lists this puzzle's 10 newest public results and each player's solve time. Press **Refresh results** to reload or retry after an error. You can still play the whole game offline; online results are optional.
+
 ## Recent gameplay changes
 
 - **Dec 8, 2026** — Toggle Notes mode from any focused square by pressing **N**, without leaving the board. ([PR #10](https://github.com/MatrixTRC/sudoku-copilot/pull/10))
