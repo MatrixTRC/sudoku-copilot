@@ -142,7 +142,7 @@
 <body>
   <main>
     <h1>Sudoku</h1>
-    <p>Fill the empty squares with digits 1 to 9. Use each digit once in every row, column, and 3×3 box. Shaded squares are fixed.</p>
+    <p>Fill the empty squares with digits 1 to 9. Use each digit once in every row, column, and 3×3 box. Shaded squares are fixed. Use the arrow keys to move between squares.</p>
     <p>Time: <span id="timer" role="timer" aria-label="Elapsed time">00:00</span></p>
     <table aria-label="Sudoku board">
       <tbody id="board"></tbody>
@@ -288,6 +288,27 @@
 
     board.addEventListener('click', selectCell);
     board.addEventListener('focusin', selectCell);
+
+    const arrowDirections = new Map([
+      ['ArrowUp', [-1, 0]],
+      ['ArrowDown', [1, 0]],
+      ['ArrowLeft', [0, -1]],
+      ['ArrowRight', [0, 1]],
+    ]);
+
+    board.addEventListener('keydown', (event) => {
+      const direction = arrowDirections.get(event.key);
+      if (!direction) return;
+
+      const square = event.target.closest('td');
+      if (!square) return;
+
+      event.preventDefault();
+      const [rowOffset, columnOffset] = direction;
+      const nextRow = board.rows[square.parentElement.sectionRowIndex + rowOffset];
+      const nextSquare = nextRow?.cells[square.cellIndex + columnOffset];
+      nextSquare?.querySelector('input, .given')?.focus();
+    });
 
     notesButton.addEventListener('click', () => {
       notesMode = !notesMode;

@@ -3,7 +3,7 @@ A browser-based Sudoku game for exploring and testing GitHub Copilot workflows.
 
 Open [index.html](./index.html) in your browser to play one fixed Sudoku puzzle. No installation, server, or internet connection is required.
 
-Enter digits 1 to 9 in the empty squares. The starting numbers are locked.
+Enter digits 1 to 9 in the empty squares. The starting numbers are locked. With a square focused, use the arrow keys to move one square at a time, including onto starting numbers. Focus stays put at the board edges.
 
 The visible timer starts with your first answer or pencil-note change. Cancelling Reset keeps it running. Confirming Reset returns it to 00:00 and waits for your next move.
 
