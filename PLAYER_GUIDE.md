@@ -11,3 +11,7 @@ Click or tap a square and type a digit from 1 to 9. With **Notes: Off**, this en
 | **Check Solution** | Ignores notes. Reports **Incomplete** if any square has no answer, **Incorrect** if the full board has a wrong answer, or **Solved** if all answers are correct. |
 | **Hide timer / Show timer** | Hides or shows elapsed time without pausing it. The timer starts with your first answer or note change. |
 | **Reset** | Confirm to clear answers, notes, feedback, and undo history and return the timer to 00:00. Your notes mode stays the same. Cancel to keep playing without changes. |
+
+## Recent gameplay changes
+
+- **Dec 8, 2026** — Toggle Notes mode from any focused square by pressing **N**, without leaving the board. ([PR #10](https://github.com/MatrixTRC/sudoku-copilot/pull/10))
